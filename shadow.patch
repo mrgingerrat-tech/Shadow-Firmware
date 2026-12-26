@@ -1,0 +1,301 @@
+diff --git a/applications/main/bad_usb/scenes/bad_usb_scene_file_select.c b/applications/main/bad_usb/scenes/bad_usb_scene_file_select.c
+index 7e8df43..f372997 100644
+--- a/applications/main/bad_usb/scenes/bad_usb_scene_file_select.c
++++ b/applications/main/bad_usb/scenes/bad_usb_scene_file_select.c
+@@ -12,7 +12,7 @@ static bool bad_usb_file_select(BadUsbApp* bad_usb) {
+         dialog_message_set_buttons(message, "No", NULL, "Yes");
+         dialog_message_set_text(
+             message,
+-            "Momentum uses the 'badusb'\n"
++            "Shadow uses the 'badusb'\n"
+             "folder for compatibility.\n"
+             "Want to migrate from\n"
+             "'badkb' folder?",
+diff --git a/applications/main/momentum_app/application.fam b/applications/main/momentum_app/application.fam
+index d4de39d..9bef8d9 100644
+--- a/applications/main/momentum_app/application.fam
++++ b/applications/main/momentum_app/application.fam
+@@ -1,6 +1,6 @@
+ App(
+     appid="momentum_app",
+-    name="Momentum",
++    name="Shadow",
+     apptype=FlipperAppType.MENUEXTERNAL,
+     entry_point="momentum_app",
+     stack_size=2 * 1024,
+diff --git a/applications/main/momentum_app/momentum_app.c b/applications/main/momentum_app/momentum_app.c
+index a81ae0f..f4200c5 100644
+--- a/applications/main/momentum_app/momentum_app.c
++++ b/applications/main/momentum_app/momentum_app.c
+@@ -163,8 +163,8 @@ static void
+     momentum_app_push_mainmenu_app_raw(MomentumApp* app, FuriString* label, FuriString* exe) {
+     CharList_push_back(app->mainmenu_app_exes, strdup(furi_string_get_cstr(exe)));
+     // Display logic mimics applications/services/gui/modules/menu.c
+-    if(furi_string_equal(label, "Momentum")) {
+-        furi_string_set(label, "MNTM");
++    if(furi_string_equal(label, "Shadow")) {
++        furi_string_set(label, "Shadow");
+     } else if(furi_string_equal(label, "125 kHz RFID")) {
+         furi_string_set(label, "RFID");
+     } else if(furi_string_equal(label, "Sub-GHz")) {
+@@ -228,8 +228,8 @@ void momentum_app_load_mainmenu_apps(MomentumApp* app) {
+                     furi_string_set(line, "125 kHz RFID");
+                 } else if(furi_string_equal(line, "SubGHz")) {
+                     furi_string_set(line, "Sub-GHz");
+-                } else if(furi_string_equal(line, "Xtreme")) {
+-                    furi_string_set(line, "Momentum");
++                } else if(furi_string_equal(line, "Xtreme") || furi_string_equal(line, "Momentum")) {
++                    furi_string_set(line, "Shadow");
+                 }
+             }
+             momentum_app_push_mainmenu_app(app, line);
+diff --git a/applications/main/momentum_app/scenes/momentum_app_scene_interface_mainmenu.c b/applications/main/momentum_app/scenes/momentum_app_scene_interface_mainmenu.c
+index fce1f59..6c4119f 100644
+--- a/applications/main/momentum_app/scenes/momentum_app_scene_interface_mainmenu.c
++++ b/applications/main/momentum_app/scenes/momentum_app_scene_interface_mainmenu.c
+@@ -22,7 +22,7 @@ const char* const menu_style_names[MenuStyleCount] = {
+     "Vertical",
+     "C64",
+     "Compact",
+-    "MNTM",
++    "Shadow",
+     "CoverFlow",
+ };
+ static void momentum_app_scene_interface_mainmenu_menu_style_changed(VariableItem* item) {
+diff --git a/applications/main/subghz/subghz_i.c b/applications/main/subghz/subghz_i.c
+index 0dcd4d8..b146502 100644
+--- a/applications/main/subghz/subghz_i.c
++++ b/applications/main/subghz/subghz_i.c
+@@ -54,10 +54,10 @@ void subghz_dialog_message_freq_error(SubGhz* subghz, SubGhzTx can_tx) {
+         message_text = "Missing region file.\nReinstall firmware\nwith Web/App\nor bypass region.";
+         break;
+     case SubGhzTxBlockedRegion:
+-        message_text = "Frequency outside\nof region range.\nMNTM > Protocols\n> Bypass Region";
++        message_text = "Frequency outside\nof region range.\nShadow > Protocols\n> Bypass Region";
+         break;
+     case SubGhzTxBlockedDefault:
+-        message_text = "Frequency outside\nof default range.\nMNTM > Protocols\n> Extend Bands";
++        message_text = "Frequency outside\nof default range.\nShadow > Protocols\n> Extend Bands";
+         break;
+     case SubGhzTxUnsupported:
+         header_text = "Frequency not supported";
+diff --git a/applications/services/desktop/desktop_keybinds.c b/applications/services/desktop/desktop_keybinds.c
+index 4a491a5..d20f401 100644
+--- a/applications/services/desktop/desktop_keybinds.c
++++ b/applications/services/desktop/desktop_keybinds.c
+@@ -44,8 +44,8 @@ void desktop_keybinds_migrate(Desktop* desktop) {
+                         furi_string_set(keybind, "125 kHz RFID");
+                     } else if(furi_string_equal(keybind, "SubGHz")) {
+                         furi_string_set(keybind, "Sub-GHz");
+-                    } else if(furi_string_equal(keybind, "Xtreme")) {
+-                        furi_string_set(keybind, "Momentum");
++                    } else if(furi_string_equal(keybind, "Xtreme") || furi_string_equal(keybind, "Momentum")) {
++                        furi_string_set(keybind, "Shadow");
+                     }
+                     new[type][key] = keybind;
+                 }
+diff --git a/applications/services/desktop/scenes/desktop_scene_lock_menu.c b/applications/services/desktop/scenes/desktop_scene_lock_menu.c
+index f7e199e..07375d4 100644
+--- a/applications/services/desktop/scenes/desktop_scene_lock_menu.c
++++ b/applications/services/desktop/scenes/desktop_scene_lock_menu.c
+@@ -118,12 +118,12 @@ bool desktop_scene_lock_menu_on_event(void* context, SceneManagerEvent event) {
+             break;
+         case DesktopLockMenuEventMomentum:
+             desktop_scene_lock_menu_save_settings(desktop);
+-            loader_start_detached_with_gui_error(desktop->loader, "Momentum", NULL);
++            loader_start_detached_with_gui_error(desktop->loader, "Shadow", NULL);
+             consumed = true;
+             break;
+         case DesktopLockMenuEventScreenSettings:
+             desktop_scene_lock_menu_save_settings(desktop);
+-            loader_start_detached_with_gui_error(desktop->loader, "Momentum", "MiscScreen");
++            loader_start_detached_with_gui_error(desktop->loader, "Shadow", "MiscScreen");
+             consumed = true;
+             break;
+         case DesktopLockMenuEventStealthModeOn:
+diff --git a/applications/services/gui/modules/menu.c b/applications/services/gui/modules/menu.c
+index 153de3e..448663c 100644
+--- a/applications/services/gui/modules/menu.c
++++ b/applications/services/gui/modules/menu.c
+@@ -49,8 +49,8 @@ static void menu_process_ok(Menu* menu);
+ static void menu_get_name(MenuItem* item, FuriString* name, bool shorter) {
+     furi_string_set(name, item->label);
+     if(shorter) {
+-        if(!furi_string_cmp(name, "Momentum")) {
+-            furi_string_set(name, "MNTM");
++        if(!furi_string_cmp(name, "Shadow")) {
++            furi_string_set(name, "Shadow");
+             return;
+         } else if(!furi_string_cmp(name, "125 kHz RFID")) {
+             furi_string_set(name, "RFID");
+diff --git a/applications/services/loader/loader_menu.c b/applications/services/loader/loader_menu.c
+index adc95f0..0cfa9df 100644
+--- a/applications/services/loader/loader_menu.c
++++ b/applications/services/loader/loader_menu.c
+@@ -316,8 +316,8 @@ static void loader_menu_build_menu(LoaderMenuApp* app, LoaderMenu* menu) {
+                     furi_string_set(line, "125 kHz RFID");
+                 } else if(furi_string_equal(line, "SubGHz")) {
+                     furi_string_set(line, "Sub-GHz");
+-                } else if(furi_string_equal(line, "Xtreme")) {
+-                    furi_string_set(line, "Momentum");
++                } else if(furi_string_equal(line, "Xtreme") || furi_string_equal(line, "Momentum")) {
++                    furi_string_set(line, "Shadow");
+                 }
+             }
+             loader_menu_find_add_app(app, storage, line);
+diff --git a/applications/settings/about/about.c b/applications/settings/about/about.c
+index 3863f5a..01263b8 100644
+--- a/applications/settings/about/about.c
++++ b/applications/settings/about/about.c
+@@ -190,7 +190,7 @@ static DialogMessageButton about_screen_fw_version(DialogsApp* dialogs, DialogMe
+             // Not a tag but not dev branch, show custom branch
+             furi_string_cat(buffer, version_get_gitbranch(ver));
+         } else {
+-            furi_string_cat(buffer, "momentum-fw.dev");
++            furi_string_cat(buffer, "Shadow (Momentum base)");
+         }
+     }
+ 
+diff --git a/assets/icons/MainMenu/Momentum_14/frame_01.png b/assets/icons/MainMenu/Momentum_14/frame_01.png
+index 74e1a065c200b55156aaf165d2cf664aabab82ac..9b5605cec16d2ace5ad29020ae23073227f10988 100644
+GIT binary patch
+delta 72
+zcmV-O0Jr~RXOJXAE=fc|RCt_Y_))|3;{el#2TTt>FrHyxVqjo6z{AAA07aY%ObiT+
+e|Nk;EFaQ84MGBxpc}<c40000<MNUMnLSTXr(;8<0
+
+delta 68
+zcmV-K0K5NZV~`|2DoI2^RCt_Y{QsAsL56{WhlzoKQL>ncfq|*mf{B3vf*6h^Kp2ew
+a{{jG*bq5hz(QhjN0000<MNUMnLSTXn9vjdA
+
+diff --git a/assets/icons/MainMenu/Momentum_14/frame_02.png b/assets/icons/MainMenu/Momentum_14/frame_02.png
+index 74e1a065c200b55156aaf165d2cf664aabab82ac..9b5605cec16d2ace5ad29020ae23073227f10988 100644
+GIT binary patch
+delta 72
+zcmV-O0Jr~RXOJXAE=fc|RCt_Y_))|3;{el#2TTt>FrHyxVqjo6z{AAA07aY%ObiT+
+e|Nk;EFaQ84MGBxpc}<c40000<MNUMnLSTXr(;8<0
+
+delta 68
+zcmV-K0K5NZV~`|2DoI2^RCt_Y{QsAsL56{WhlzoKQL>ncfq|*mf{B3vf*6h^Kp2ew
+a{{jG*bq5hz(QhjN0000<MNUMnLSTXn9vjdA
+
+diff --git a/assets/icons/MainMenu/Momentum_14/frame_03.png b/assets/icons/MainMenu/Momentum_14/frame_03.png
+index 74e1a065c200b55156aaf165d2cf664aabab82ac..9b5605cec16d2ace5ad29020ae23073227f10988 100644
+GIT binary patch
+delta 72
+zcmV-O0Jr~RXOJXAE=fc|RCt_Y_))|3;{el#2TTt>FrHyxVqjo6z{AAA07aY%ObiT+
+e|Nk;EFaQ84MGBxpc}<c40000<MNUMnLSTXr(;8<0
+
+delta 68
+zcmV-K0K5NZV~`|2DoI2^RCt_Y{QsAsL56{WhlzoKQL>ncfq|*mf{B3vf*6h^Kp2ew
+a{{jG*bq5hz(QhjN0000<MNUMnLSTXn9vjdA
+
+diff --git a/assets/icons/MainMenu/Momentum_14/frame_04.png b/assets/icons/MainMenu/Momentum_14/frame_04.png
+index 74e1a065c200b55156aaf165d2cf664aabab82ac..3f1d3c98a982cd1f30cdc7e9cc0f0fc001df3076 100644
+GIT binary patch
+delta 72
+zcmV-O0Jr~RXOJXAE=fc|RCt_Y{QsBbXA9Gh156(tFg^Idc!q(Afq~%w4-*3e6mcpr
+eF)%Rx{|f+H+YG3(BAvAW0000<MNUMnLSTXwsv8mj
+
+delta 68
+zcmV-K0K5NZV~`|2DoI2^RCt_Y{QsAsL56{WhlzoKQL>ncfq|*mf{B3vf*6h^Kp2ew
+a{{jG*bq5hz(QhjN0000<MNUMnLSTXn9vjdA
+
+diff --git a/assets/icons/MainMenu/Momentum_14/frame_05.png b/assets/icons/MainMenu/Momentum_14/frame_05.png
+index ce01c02a65d48408b0b61eb8107f0f8a86d2bf1e..3f1d3c98a982cd1f30cdc7e9cc0f0fc001df3076 100644
+GIT binary patch
+delta 72
+zcmV-O0Jr~1XOJXAE=fc|RCt_Y{QsBbXA9Gh156(tFg^Idc!q(Afq~%w4-*3e6mcpr
+eF)%Rx{|f+H+YG3(BAvAW0000<MNUMnLSTXpS{nEO
+
+delta 42
+ycmYfIoS>pA;OXKRQZXm_&;RM2jg1m43_(|!B-X$BCdR<Pz~JfX=d#Wzp$Py{)DJ`e
+
+diff --git a/assets/icons/MainMenu/Momentum_14/frame_06.png b/assets/icons/MainMenu/Momentum_14/frame_06.png
+index 74e1a065c200b55156aaf165d2cf664aabab82ac..3f1d3c98a982cd1f30cdc7e9cc0f0fc001df3076 100644
+GIT binary patch
+delta 72
+zcmV-O0Jr~RXOJXAE=fc|RCt_Y{QsBbXA9Gh156(tFg^Idc!q(Afq~%w4-*3e6mcpr
+eF)%Rx{|f+H+YG3(BAvAW0000<MNUMnLSTXwsv8mj
+
+delta 68
+zcmV-K0K5NZV~`|2DoI2^RCt_Y{QsAsL56{WhlzoKQL>ncfq|*mf{B3vf*6h^Kp2ew
+a{{jG*bq5hz(QhjN0000<MNUMnLSTXn9vjdA
+
+diff --git a/assets/icons/MainMenu/Momentum_14/frame_07.png b/assets/icons/MainMenu/Momentum_14/frame_07.png
+index ce01c02a65d48408b0b61eb8107f0f8a86d2bf1e..9b5605cec16d2ace5ad29020ae23073227f10988 100644
+GIT binary patch
+delta 72
+zcmV-O0Jr~1XOJXAE=fc|RCt_Y_))|3;{el#2TTt>FrHyxVqjo6z{AAA07aY%ObiT+
+e|Nk;EFaQ84MGBxpc}<c40000<MNUMnLSTXkgBnc$
+
+delta 42
+ycmYfIoS>pA;OXKRQZXm_&;RM2jg1m43_(|!B-X$BCdR<Pz~JfX=d#Wzp$Py{)DJ`e
+
+diff --git a/assets/icons/MainMenu/Momentum_14/frame_08.png b/assets/icons/MainMenu/Momentum_14/frame_08.png
+index ce01c02a65d48408b0b61eb8107f0f8a86d2bf1e..9b5605cec16d2ace5ad29020ae23073227f10988 100644
+GIT binary patch
+delta 72
+zcmV-O0Jr~1XOJXAE=fc|RCt_Y_))|3;{el#2TTt>FrHyxVqjo6z{AAA07aY%ObiT+
+e|Nk;EFaQ84MGBxpc}<c40000<MNUMnLSTXkgBnc$
+
+delta 42
+ycmYfIoS>pA;OXKRQZXm_&;RM2jg1m43_(|!B-X$BCdR<Pz~JfX=d#Wzp$Py{)DJ`e
+
+diff --git a/assets/icons/MainMenu/Momentum_14/frame_09.png b/assets/icons/MainMenu/Momentum_14/frame_09.png
+index 26d169001f6bcf8a0150f6c97545ba4a40981320..89fb41c3d98619a886984b251276db212288062e 100644
+GIT binary patch
+delta 69
+zcmV-L0J{HRWRN64D@jB_RCt_Y_))|3;{el#2TTt>FrHyxIKaciz<@xU3QP<PjQ{^K
+bF)#oCE29daJ-FRy00000NkvXXu0mjf+c+At
+
+delta 65
+zcmYdEn4n^#?&;zfQZXm_&;RM2jg2Q88(%Uq3p0aIFk{cb0|!zVQw{$8=VoYUWxf5b
+TJGg*>fq}u()z4*}Q$iB}M1mMO
+
+diff --git a/assets/icons/MainMenu/Momentum_14/frame_10.png b/assets/icons/MainMenu/Momentum_14/frame_10.png
+index 50ad6f7686014f62a966c8498b17448e33f74a02..9b5605cec16d2ace5ad29020ae23073227f10988 100644
+GIT binary patch
+delta 72
+zcmV-O0Jr~PXOJXAE=fc|RCt_Y_))|3;{el#2TTt>FrHyxVqjo6z{AAA07aY%ObiT+
+e|Nk;EFaQ84MGBxpc}<c40000<MNUMnLSTXrLmFiO
+
+delta 66
+zcmV-I0KNZbVUQ#}C`m*?RCt_Y{QsA!g@J+b4-*3elLP}30|Qer0}}%jF&^6nW&HmO
+Y0H;?6n6|RKN&o-=07*qoM6N<$f(gGCQUCw|
+
+diff --git a/assets/icons/MainMenu/Momentum_14/frame_11.png b/assets/icons/MainMenu/Momentum_14/frame_11.png
+index 74e1a065c200b55156aaf165d2cf664aabab82ac..9b5605cec16d2ace5ad29020ae23073227f10988 100644
+GIT binary patch
+delta 72
+zcmV-O0Jr~RXOJXAE=fc|RCt_Y_))|3;{el#2TTt>FrHyxVqjo6z{AAA07aY%ObiT+
+e|Nk;EFaQ84MGBxpc}<c40000<MNUMnLSTXr(;8<0
+
+delta 68
+zcmV-K0K5NZV~`|2DoI2^RCt_Y{QsAsL56{WhlzoKQL>ncfq|*mf{B3vf*6h^Kp2ew
+a{{jG*bq5hz(QhjN0000<MNUMnLSTXn9vjdA
+
+diff --git a/fbt_options.py b/fbt_options.py
+index bcaf800..3169b65 100644
+--- a/fbt_options.py
++++ b/fbt_options.py
+@@ -4,7 +4,7 @@ import os
+ 
+ # For more details on these options, run 'fbt -h'
+ 
+-FIRMWARE_ORIGIN = "Momentum"
++FIRMWARE_ORIGIN = "Shadow"
+ 
+ # Default hardware target
+ TARGET_HW = 7
+diff --git a/firmware.scons b/firmware.scons
+index cb6e47e..2cdcd24 100644
+--- a/firmware.scons
++++ b/firmware.scons
+@@ -121,6 +121,7 @@ lib_targets = env.BuildModules(
+ env.Append(
+     CPPDEFINES=[
+         env.subst("FW_ORIGIN_${FIRMWARE_ORIGIN}"),
++        "FW_ORIGIN_Momentum",
+     ]
+ )
+ 
